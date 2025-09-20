@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+      font-family: Arial, sans-serif;
+      background: #f4f8fb;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2a6fb3;
+    }
+
+    .search-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      width: 300px;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #2a6fb3;
+      color: white;
+    }
+
+    tr:hover {
+      background: #f1f1f1;
+    }
+
+    .no-data {
+      text-align: center;
+      color: #888;
+      margin-top: 20px;
+      font-size: 16px;
+      display: none; /* hidden by default */
+    }
+    </style>
+</head>
+<body>
+    <h2>View Appointments</h2>
+
+  <!-- Search box -->
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search by Name or Date (YYYY-MM-DD)...">
+  </div>
+
+  <!-- Table -->
+  <table id="appointmentTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Comment</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- No data message -->
+  <div class="no-data" id="noDataMsg">No applications found</div>
+
+  <script>
+    const appointmentdata = JSON.parse(localStorage.getItem("appointments")) || [];
+    const tableBody = document.querySelector("#appointmentTable tbody");
+    const search = document.getElementById("searchInput");
+    const nomsg =  document.getElementById("noDataMsg");
+
+    function displaydata(data){
+      tableBody.innerHTML = "";
+      if(data.length === 0){
+            nomsg.style.display = "block";
+            return;
+        }
+        else{
+          
+            nomsg.style.display = "none";
+
+        }
+
+        data.forEach(element => {
+            const row = document.createElement("tr");
+             row.innerHTML = `
+            <td>${element.name}</td>
+            <td>${element.email}</td>
+            <td>${element.phone}</td>
+            <td>${element.date}</td>
+            <td>${element.time}</td>
+             <td>${element.comment}</td>
+             `;
+            tableBody.appendChild(row);    
+        });
+    }
+
+    displaydata(appointmentdata);
+
+    search.addEventListener("input",() => {
+        const word = search.value.toLowerCase();
+        const find = appointmentdata.filter(f => 
+            f.name.toLowerCase().includes(word) || f.date.includes(word)
+        )
+        displaydata(find);
+    });
+
+
+  </script>
+</body>
+</html>
